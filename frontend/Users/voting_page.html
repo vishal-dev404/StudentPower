@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentPower | Secure Mandatory Voting</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1f3044;
+            --secondary: #4ac6d2;
+            --bg-body: #f6f4f2;
+            --card-bg: #e1f2f7;
+            --text-dark: #353535;
+            --white: #ffffff;
+            --error: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Progress Stepper */
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4rem;
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto 4rem;
+        }
+
+        .step {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+            transition: 0.4s;
+        }
+
+        .step.active {
+            border-color: var(--secondary);
+            color: var(--secondary);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(74, 198, 210, 0.3);
+        }
+
+        .step.completed {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .step-label {
+            position: absolute;
+            top: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            width: 120px;
+            text-align: center;
+        }
+
+        .stepper::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #ddd;
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        /* Voting Sections */
+        .voting-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .voting-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-header h2 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .required-tag {
+            color: var(--error);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Candidate Cards */
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .candidate-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--card-bg);
+        }
+
+        .candidate-card.selected {
+            border-color: var(--secondary);
+            background: var(--card-bg);
+            box-shadow: 0 15px 30px rgba(74, 198, 210, 0.2);
+        }
+
+        .candidate-card img {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1.5rem;
+            border: 5px solid white;
+        }
+
+        .candidate-card h3 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.4rem;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #ddd;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-prev {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-next {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-submit {
+            background: var(--secondary);
+            color: white;
+            display: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="stepper">
+            <div class="step active" id="s1">1 <span class="step-label">Treasurer</span></div>
+            <div class="step" id="s2">2 <span class="step-label">Vice President</span></div>
+            <div class="step" id="s3">3 <span class="step-label">President</span></div>
+        </div>
+
+        <form id="votingForm" onsubmit="return handleFinalSubmit(event)">
+
+            <div id="section1" class="voting-section active">
+                <div class="section-header">
+                    <span class="required-tag">* Selection Required</span>
+                    <h2>Vote for Treasurer</h2>
+                </div>
+                <div class="candidate-grid" id="treasurerGrid"></div>
+            </div>
+
+            <div id="section2" class="voting-section">
+                <div class="section-header">
+                    <span class="required-tag">* Selection Required</span>
+                    <h2>Vote for Vice President</h2>
+                </div>
+                <div class="candidate-grid" id="vpGrid"></div>
+            </div>
+
+            <div id="section3" class="voting-section">
+                <div class="section-header">
+                    <span class="required-tag">* Selection Required</span>
+                    <h2>Vote for President</h2>
+                </div>
+                <div class="candidate-grid" id="presidentGrid"></div>
+            </div>
+
+            <div class="controls">
+                <button type="button" class="btn btn-prev" id="prevBtn" onclick="changeSection(-1)"
+                    disabled>Back</button>
+                <button type="button" class="btn btn-next" id="nextBtn" onclick="changeSection(1)"
+                    disabled>Continue</button>
+                <button type="submit" class="btn btn-submit" id="submitBtn" disabled>Finalize My Votes</button>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        const token = localStorage.getItem("token");
+        const role = localStorage.getItem("role");
+
+        if (!token || role !== "user") {
+            alert("Please login as voter");
+            window.location.href = "login.html";
+        }
+
+
+        let currentStep = 1;
+
+        function validateStep(step) {
+            const currentSection = document.getElementById(`section${step}`);
+            const isSelected = currentSection.querySelector('input:checked') !== null;
+
+            // Visual Card Feedback
+            currentSection.querySelectorAll('.candidate-card').forEach(card => {
+                card.classList.remove('selected');
+                if (card.querySelector('input').checked) card.classList.add('selected');
+            });
+
+            // Button Control
+            if (step < 3) {
+                document.getElementById('nextBtn').disabled = !isSelected;
+            } else {
+                document.getElementById('submitBtn').disabled = !isSelected;
+            }
+        }
+
+        function changeSection(direction) {
+            document.getElementById(`section${currentStep}`).classList.remove('active');
+            document.getElementById(`s${currentStep}`).classList.remove('active');
+            if (direction > 0) document.getElementById(`s${currentStep}`).classList.add('completed');
+
+            currentStep += direction;
+
+            document.getElementById(`section${currentStep}`).classList.add('active');
+            document.getElementById(`s${currentStep}`).classList.add('active');
+
+            // Nav visibility logic
+            document.getElementById('prevBtn').disabled = currentStep === 1;
+
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (currentStep === 3) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+                validateStep(currentStep); // Re-check if moving back
+            }
+        }
+        function handleFinalSubmit(e) {
+            e.preventDefault();
+
+            const form = new FormData(document.getElementById("votingForm"));
+
+            fetch("/vote", {
+                method: "POST",
+                headers: {
+                    "Authorization": token
+                },
+                body: new URLSearchParams(form)
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error("Already voted");
+                    return res.text();
+                })
+                .then(msg => {
+                    alert("Vote submitted successfully");
+                    window.location.href = "Home.html";
+                })
+                .catch(err => {
+                    alert("You have already voted. Multiple voting is not allowed.");
+                });
+
+        }
+
+
+
+        function loadCandidates(post, containerId, inputName, stepNumber) {
+            fetch("/candidates-by-post?post=" + encodeURIComponent(post), {
+                headers: {
+                    "Authorization": token
+                }
+            })
+
+                .then(res => {
+                    if (!res.ok) throw new Error("Failed to load candidates");
+                    return res.json();
+                })
+                .then(data => {
+                    const grid = document.getElementById(containerId);
+                    grid.innerHTML = "";
+
+                    if (!Array.isArray(data) || data.length === 0) {
+                        grid.innerHTML = `<p style="text-align:center;color:#777;">No candidates available for ${post} yet.</p>`;
+                        return;
+                    }
+
+                    data.forEach(c => {
+                        grid.innerHTML += `
+                <label class="candidate-card">
+                    <input type="radio" name="${inputName}" value="${c._id}" onchange="validateStep(${stepNumber})">
+                <img src="${getSymbol(c.post)}">
+
+                    <h3>${c.name}</h3>
+                    <p>${c.dept}</p>
+                </label>`;
+                    });
+                })
+                .catch(() => {
+                    const grid = document.getElementById(containerId);
+                    grid.innerHTML = `<p style="text-align:center;color:#e74c3c;">Could not load ${post} candidates. Please login again.</p>`;
+                });
+        }
+
+        function getSymbol(post) {
+            if (post === "President") return "crown.png";
+            if (post === "Vice President") return "star.png";
+            if (post === "Treasurer") return "money.png";
+            return "default.png";
+        }
+
+
+
+        document.addEventListener("click", function (e) {
+            if (e.target.closest(".candidate-card")) {
+                const card = e.target.closest(".candidate-card");
+                const input = card.querySelector("input");
+                input.checked = true;
+                input.dispatchEvent(new Event("change"));
+            }
+        });
+
+
+        loadCandidates("Treasurer", "treasurerGrid", "treasurer", 1);
+        loadCandidates("Vice President", "vpGrid", "vp", 2);
+        loadCandidates("President", "presidentGrid", "president", 3);
+
+    </script>
+</body>
+
+</html>

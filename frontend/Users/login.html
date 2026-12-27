@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentPower | Secure Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1f3044;
+            --secondary: #4ac6d2;
+            --bg-body: #f6f4f2;
+            --card-bg: #e1f2f7;
+            --text-dark: #353535;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        .container {
+            background: var(--white);
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 2rem;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        /* Tab Switching */
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #888;
+            transition: 0.3s;
+        }
+
+        .tab.active {
+            color: var(--secondary);
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        /* Forms */
+        .form-box {
+            display: none;
+            animation: slideIn 0.4s ease forwards;
+        }
+
+        .form-box.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 5px rgba(74, 198, 210, 0.2);
+        }
+
+        /* Eye Icon */
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 38px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="logo">
+            <i class="fas fa-crown"></i> Student<span>Power</span>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('login', this)">Login</div>
+            <div class="tab" onclick="switchTab('register', this)">Register</div>
+        </div>
+
+        <div id="login" class="form-box active">
+            <form action="http://localhost:3000/login" method="POST">
+
+                <div class="input-group">
+                    <label>College Email ID</label>
+                    <input type="email" name="email" placeholder="student@college.edu" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" name="password" id="loginPass" placeholder="••••••••" required>
+                    <i class="fas fa-eye toggle-password" onclick="togglePass('loginPass')"></i>
+                </div>
+                <button type="submit" class="btn-submit">Sign In</button>
+            </form>
+        </div>
+
+        <div id="register" class="form-box">
+          <form action="http://localhost:3000/register" method="POST">
+
+                <div class="input-group">
+                    <label>Student Full Name</label>
+                    <input type="text" name="name" placeholder="John Doe" required>
+                </div>
+                <div class="input-group">
+                    <label>Campus Email ID</label>
+                    <input type="email" name="email" placeholder="student@college.edu" required>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <div class="input-group" style="flex: 1;">
+                        <label>Department</label>
+                        <select name="dept" required>
+                            <option value="">Select</option>
+                            <option value="Computer Engineering">Computer Engineering</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="flex: 1;">
+                        <label>Year of Study</label>
+                        <select name="year" required>
+                            <option value="">Select</option>
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Create Password</label>
+                    <input type="password" name="password" id="regPass" minlength="8" required>
+                    <i class="fas fa-eye toggle-password" onclick="togglePass('regPass')"></i>
+                </div>
+                <div class="input-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="regPassConf" required>
+                </div>
+                <button type="submit" class="btn-submit">Create Account</button>
+            </form>
+        </div>
+
+        <p class="footer-text">Secure Student Authentication System</p>
+    </div>
+
+ <script>
+    // Tab Switching Logic
+    function switchTab(type, element) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.form-box').forEach(f => f.classList.remove('active'));
+
+        element.classList.add('active');
+        document.getElementById(type).classList.add('active');
+    }
+
+    // Toggle Password Visibility
+    function togglePass(id) {
+        const input = document.getElementById(id);
+        const icon = input.nextElementSibling;
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.replace("fa-eye", "fa-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.replace("fa-eye-slash", "fa-eye");
+        }
+    }
+
+    // -------------------------
+    // REGISTER USING FETCH
+    // -------------------------
+    document.querySelector('#register form').addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const p1 = document.getElementById('regPass').value;
+        const p2 = document.getElementById('regPassConf').value;
+
+        if (p1 !== p2) {
+            alert("Passwords do not match!");
+            return;
+        }
+
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData.entries());
+
+        const res = await fetch("/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+
+        if (res.ok) {
+            alert("Registration successful! Please login.");
+            switchTab('login', document.querySelectorAll('.tab')[0]);
+        } else {
+            alert("Registration failed");
+        }
+    });
+
+    // -------------------------
+    // LOGIN USING FETCH
+    // -------------------------
+ document.querySelector('#login form').addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const email = document.querySelector("#login input[type='email']").value;
+    const password = document.querySelector("#login input[type='password']").value;
+
+    const res = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+    });
+
+    if (!res.ok) {
+        alert("Invalid credentials");
+        return;
+    }
+
+    const result = await res.json();
+
+    localStorage.setItem("token", result.token);
+    localStorage.setItem("role", result.role);
+
+    if (result.role === "admin") {
+        window.location.href = "admin_dashboard.html";
+    } else {
+        window.location.href = "voting_page.html";
+    }
+});
+
+
+</script>
+
+
+</body>
+
+</html>

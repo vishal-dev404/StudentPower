@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentPower | College E-Voting</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* CSS STYLES */
+        :root {
+            --primary: #1f3044;
+            --secondary: #4ac6d2;
+            --bg-body: #f6f4f2;
+            --card-bg: #e1f2f7;
+            --text-dark: #353535;
+            --accent: #fb9039;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 8%;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: padding 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--secondary);
+        }
+
+        .btn-login {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover {
+            background: var(--secondary);
+            color: white;
+        }
+
+        /* Hero Section - Readability Enhanced */
+        .hero {
+            position: relative;
+            height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            /* Stronger overlay using your background color #f6f4f2 for contrast */
+            background: linear-gradient(rgba(246, 244, 242, 0.75), rgba(246, 244, 242, 0.75)),
+                url('background.png');
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+        }
+
+        .crown-bg {
+            position: absolute;
+            font-size: 20rem;
+            color: var(--secondary);
+            opacity: 0.1;
+            top: 10%;
+            z-index: 0;
+            animation: crownFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes crownFloat {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            padding: 20px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            text-shadow: 0px 2px 4px rgba(255, 255, 255, 0.8);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 2rem;
+            /* Text halo effect for perfect visibility over the image */
+            text-shadow: 0px 0px 10px rgba(255, 255, 255, 1), 0px 0px 5px rgba(255, 255, 255, 0.8);
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 15px;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(74, 198, 210, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e1f2f7;
+            color: var(--secondary);
+            border: 2px solid var(--secondary);
+            padding: 13px 35px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        /* Steps Section */
+        .steps {
+            padding: 4rem 8%;
+            text-align: center;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 3rem;
+        }
+
+        .step-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .step-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .step-card i {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* Candidate Cards */
+        .candidates {
+            padding: 4rem 8%;
+            background: white;
+        }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 2rem;
+        }
+
+        .candidate-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .candidate-card img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1rem;
+            border: 4px solid white;
+        }
+
+        .vote-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary);
+            color: #f6f4f2;
+            padding: 4rem 8% 2rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 50px;
+        }
+
+        .social-icons {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-icons i {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .social-icons i:hover {
+            color: var(--secondary);
+            transform: scale(1.2);
+        }
+
+        /* Container Layout */
+        .results-section {
+            padding: 5rem 8%;
+            background-color: #ffffff;
+            text-align: center;
+        }
+
+        .stats-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            max-width: 1100px;
+            margin: 3rem auto;
+            align-items: center;
+        }
+
+        /* Hidden Admin Trigger Style */
+        #admin-trigger {
+            cursor: pointer;
+            user-select: none;
+            transition: 0.3s;
+        }
+
+        #admin-trigger:hover {
+            filter: drop-shadow(0 0 5px #4ac6d2);
+        }
+
+        /* Pie Chart Styles */
+        .chart-box {
+            background: #f6f4f2;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .pie-chart {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 20px auto;
+            /* This creates the 'segments' of the chart */
+            background: conic-gradient(#4ac6d2 0% 40%,
+                    /* Secondary Color */
+                    #1f3044 40% 70%,
+                    /* Primary Color */
+                    #fb9039 70% 90%,
+                    /* Accent Color */
+                    #d1d1d1 90% 100%
+                    /* Gray Color */
+                );
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .pie-legend {
+            text-align: left;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .dot {
+            height: 10px;
+            width: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        /* Grid of Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stat-item {
+            background: #e1f2f7;
+            padding: 25px;
+            border-radius: 15px;
+            transition: 0.3s;
+        }
+
+        .stat-item:hover {
+            background: #ffffff;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-item i {
+            font-size: 2rem;
+            color: #4ac6d2;
+            margin-bottom: 10px;
+        }
+
+        .stat-item h3 {
+            color: #1f3044;
+            font-size: 1.6rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .stats-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-crown"></i> StudentPower</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#candidate">Candidates</a></li>
+            <li><a href="#Results">Results</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button class="btn-login" onclick="handleLogin()"><a href="login.html"
+                style="text-decoration: none; color:#1f3044;">Login / Register</a></button>
+    </nav>
+
+    <header class="hero" id="home">
+        
+        <div class="crown-bg"><i class="fas fa-crown"></i></div>
+        <div class="hero-content">
+            <h1>Your Vote. Your Power <span id="admin-trigger" ondblclick="adminLogin()">🎓</span></h1>
+            <p>Participate in college elections easily and securely from any device.</p>
+            <div>
+                <button class="btn-primary" onclick="location.href='login.html'">Start Voting</button>
+                <button class="btn-secondary" onclick="location.href='#about'">Learn How It Works</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="steps" id="about">
+        <h2>Simple Voting Process</h2>
+        <div class="steps-container">
+            <div class="step-card">
+                <i class="fas fa-user-check"></i>
+                <h4>Login with Student ID</h4>
+            </div>
+            <div class="step-card">
+                <i class="fas fa-clipboard-list"></i>
+                <h4>Choose Post</h4>
+            </div>
+            <div class="step-card">
+                <i class="fas fa-vote-yea"></i>
+                <h4>Cast Your Vote</h4>
+            </div>
+            <div class="step-card">
+                <i class="fas fa-chart-bar"></i>
+                <h4>Real-time Results</h4>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="candidates" id="candidate">
+        <h2 style="text-align: center;">Past Won Candidates</h2>
+        <div class="candidate-grid">
+            <div class="candidate-card">
+                <p style="color: var(--secondary); font-weight: bold;">President</p>
+                <img src="crown.png" alt="Alex">
+                <h3>Purva Jha</h3>
+               
+            </div>
+            <div class="candidate-card">
+                <p style="color: var(--secondary); font-weight: bold;">Vice President</p>
+                <img src="star.png" alt="Sam">
+                <h3>Elvish Yadav</h3>
+              
+            </div>
+            <div class="candidate-card">
+                <p style="color: var(--secondary); font-weight: bold;">Treasurer</p>
+                <img src="money.png" alt="Jake">
+                <h3>Carryminati</h3>
+            
+            </div>
+        </div>
+    </section>
+
+    <section class="results-section" id="Results">
+        <h2 style="color: var(--primary);">Past Election Insights 🎓</h2>
+        <div class="stats-layout">
+            <div class="chart-box">
+                <h4>Voter Participation</h4>
+                <div class="pie-chart"></div>
+                <div class="pie-legend">
+                    <p><span class="dot" style="background:var(--secondary)"></span> Freshmen (40%)</p>
+                    <p><span class="dot" style="background:var(--primary)"></span> Sophomores (30%)</p>
+                    <p><span class="dot" style="background:#fb9039"></span> Juniors (20%)</p>
+                    <p><span class="dot" style="background:#d1d1d1"></span> Seniors (10%)</p>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item"><i class="fas fa-users"></i>
+                    <h3>4,200+</h3>
+                    <p>Total Votes Cast</p>
+                </div>
+                <div class="stat-item"><i class="fas fa-shield-alt"></i>
+                    <h3>100%</h3>
+                    <p>Encryption Score</p>
+                </div>
+                <div class="stat-item"><i class="fas fa-check-circle"></i>
+                    <h3>Verified</h3>
+                    <p>Blockchain Audit</p>
+                </div>
+                <div class="stat-item"><i class="fas fa-mobile-alt"></i>
+                    <h3>92%</h3>
+                    <p>Mobile Turnout</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <footer class="footer" id="contact">
+        <div class="footer-grid">
+            <div>
+                <h3>StudentPower</h3>
+                <p>Empowering the next generation of leaders through secure and transparent voting technology.</p>
+                <div class="social-icons">
+                    <i class="fab fa-facebook"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-instagram"></i>
+                </div>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <p>Home</p>
+                <p>About</p>
+                <p>Candidates</p>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <p>Email: info@studentpower.edu</p>
+                <p>Phone: (555) 123-4567</p>
+            </div>
+        </div>
+        <hr style="margin-top: 2rem; opacity: 0.2;">
+        <p style="text-align: center; margin-top: 1rem; font-size: 0.8rem;">&copy;“Designed to make student elections
+            simple and fair.”</p>
+    </footer>
+
+    <script>
+
+
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('.navbar');
+            nav.style.padding = window.scrollY > 50 ? "0.5rem 8%" : "1rem 8%";
+        });
+
+
+        async function adminLogin() {
+            const password = prompt("Restricted Access: Enter Admin Password");
+            if (!password) return;
+
+            try {
+                const res = await fetch("/admin-login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ password })
+                });
+                if (!res.ok) {
+                    alert("Invalid Credentials.");
+                    return;
+                }
+
+                const data = await res.json();
+                localStorage.setItem("token", data.token);
+                localStorage.setItem("role", "admin");
+                window.location.href = "admin_dashboard.html";
+            } catch {
+                alert("Unable to reach the server.");
+            }
+        }
+
+    </script>
+</body>
+
+</html>
