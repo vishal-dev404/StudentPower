@@ -1,11 +1,12 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
 const express = require("express");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const cors = require("cors");
-const path = require("path");
+const crypto = require("crypto");
 
 const User = require("./models/User");
 const Candidate = require("./models/Candidate");
@@ -13,11 +14,35 @@ const Vote = require("./models/Vote");
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true }));
 
-const JWT_SECRET = process.env.JWT_SECRET || "change-this-local-development-secret";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+function requireEnvironmentVariable(name) {
+  const value = process.env[name];
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value.trim();
+}
+
+let JWT_SECRET;
+let ADMIN_PASSWORD;
+
+try {
+  JWT_SECRET = requireEnvironmentVariable("JWT_SECRET");
+  ADMIN_PASSWORD = requireEnvironmentVariable("ADMIN_PASSWORD");
+
+  if (JWT_SECRET.length < 32) {
+    throw new Error("JWT_SECRET must be at least 32 characters");
+  }
+  if (ADMIN_PASSWORD.length < 12) {
+    throw new Error("ADMIN_PASSWORD must be at least 12 characters");
+  }
+} catch (err) {
+  console.error(`Startup configuration error: ${err.message}`);
+  process.exit(1);
+}
+
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/studentpower";
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -62,20 +87,47 @@ function adminOnly(req, res, next) {
 app.post("/register", async (req, res) => {
   try {
     const { name, email, dept, year, password } = req.body;
-    if (!name || !email || !dept || !year || !password) {
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof dept !== "string" ||
+      typeof year !== "string" ||
+      typeof password !== "string"
+    ) {
       return res.status(400).json({ message: "All registration fields are required" });
     }
-    if (password.length < 8) {
+
+    const normalizedName = name.trim();
+    const normalizedEmail = email.toLowerCase().trim();
+    if (
+      !normalizedName ||
+      !normalizedEmail ||
+      !dept.trim() ||
+      !year.trim() ||
+      normalizedName.length > 100 ||
+      normalizedEmail.length > 254
+    ) {
+      return res.status(400).json({ message: "Invalid registration fields" });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: "Invalid email address" });
+    }
+    if (password.length < 8 || password.length > 128) {
       return res.status(400).json({ message: "Password must be at least 8 characters" });
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
     if (await User.findOne({ email: normalizedEmail })) {
       return res.status(409).json({ message: "Email already registered" });
     }
 
     const hash = await bcrypt.hash(password, 10);
-    await User.create({ name: name.trim(), email: normalizedEmail, dept, year, password: hash });
+    await User.create({
+      name: normalizedName,
+      email: normalizedEmail,
+      dept: dept.trim(),
+      year: year.trim(),
+      password: hash
+    });
     res.status(201).json({ message: "Registered" });
   } catch (err) {
     console.error("Registration failed:", err);
@@ -89,9 +141,19 @@ app.post("/register", async (req, res) => {
 app.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) return res.status(400).json({ message: "Email and password are required" });
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    const normalizedEmail = email.toLowerCase().trim();
+    if (!normalizedEmail || !password || password.length > 128) {
+      return res.status(400).json({ message: "Invalid email or password" });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: "Invalid email address" });
+    }
+
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) return res.status(401).json({ message: "Invalid credentials" });
 
     const ok = await bcrypt.compare(password, user.password);
@@ -213,7 +275,16 @@ app.get("/candidates-by-post", auth, async (req, res) => {
 app.post("/admin-login", (req, res) => {
   const { password } = req.body;
 
-  if (!password || password !== ADMIN_PASSWORD) {
+  if (typeof password !== "string") {
+    return res.status(400).json({ message: "Password is required" });
+  }
+
+  const supplied = Buffer.from(password);
+  const expected = Buffer.from(ADMIN_PASSWORD);
+  const lengthsMatch = supplied.length === expected.length;
+  const matches = lengthsMatch && crypto.timingSafeEqual(supplied, expected);
+
+  if (!matches) {
     return res.status(401).json({ message: "Wrong password" });
   }
 
