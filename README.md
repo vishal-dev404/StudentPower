@@ -1,4 +1,6 @@
-# StudentPower E-Voting System
+# StudentPower
+
+College Election Management System
 
 A small MongoDB/Express e-voting application with a static HTML frontend.
 
